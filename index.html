@@ -1,1 +1,89 @@
 
+
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Noura AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101322;color:white;font-family:Arial,sans-serif;padding:20px}
+header{text-align:center;padding:35px 0}
+.logo{font-size:55px;color:#a78bfa}
+h1{font-size:36px;margin:10px}
+p{color:#bbb;line-height:1.7}
+main{max-width:600px;margin:auto}
+textarea,select{width:100%;padding:15px;margin:10px 0;border-radius:12px;border:1px solid #444;background:#22263a;color:white;font-size:16px}
+textarea{height:140px}
+button{padding:14px;border:0;border-radius:12px;background:#8065ed;color:white;font-size:16px;cursor:pointer}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0}
+.tools button{background:#292d46}
+#result{background:#22263a;padding:18px;border-radius:12px;margin-top:20px;white-space:pre-wrap;line-height:1.8}
+footer{text-align:center;color:#888;margin:40px 0}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">✦</div>
+<h1>Noura AI</h1>
+<p id="subtitle">مساعدك الذكي للكتابة والترجمة والإبداع</p>
+<select id="lang" onchange="changeLang()">
+<option value="ar">العربية</option>
+<option value="en">English</option>
+<option value="fr">Français</option>
+<option value="de">Deutsch</option>
+<option value="es">Español</option>
+</select>
+</header>
+<main>
+<h2 id="heading">كيف يمكنني مساعدتك؟</h2>
+<div class="tools">
+<button onclick="choose('write')">✍️ كتابة</button>
+<button onclick="choose('translate')">🌍 ترجمة</button>
+<button onclick="choose('ideas')">💡 أفكار</button>
+<button onclick="choose('cv')">📄 سيرة ذاتية</button>
+</div>
+<textarea id="question" placeholder="اكتب طلبك هنا..."></textarea>
+<button style="width:100%" onclick="send()">إرسال ✦</button>
+<div id="result" hidden></div>
+</main>
+<footer>Noura AI © 2026</footer>
+<script>
+let lang='ar';
+function choose(type){
+let examples={
+write:'اكتب لي نصاً عن: ',
+translate:'ترجم النص التالي: ',
+ideas:'اقترح أفكاراً عن: ',
+cv:'ساعدني في كتابة سيرتي الذاتية: '
+};
+document.getElementById('question').value=examples[type];
+document.getElementById('question').focus();
+}
+function send(){
+let q=document.getElementById('question').value.trim();
+let r=document.getElementById('result');
+r.hidden=false;
+if(!q){r.textContent='يرجى كتابة طلبك أولاً.';return;}
+r.textContent=lang==='ar'
+?'مرحباً بك في Noura AI ✨ هذه نسخة تجريبية. تم استقبال طلبك بنجاح. سنربط محرك الذكاء الاصطناعي الحقيقي في المرحلة القادمة.'
+:'Welcome to Noura AI ✨ This is a demo version. Your request was received. We will connect the AI engine in the next stage.';
+}
+function changeLang(){
+lang=document.getElementById('lang').value;
+document.documentElement.lang=lang;
+document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+let names={
+ar:['مساعدك الذكي للكتابة والترجمة والإبداع','كيف يمكنني مساعدتك؟'],
+en:['Your smart assistant for writing and creativity','How can I help you?'],
+fr:['Votre assistant intelligent','Comment puis-je vous aider ?'],
+de:['Dein intelligenter Assistent','Wie kann ich dir helfen?'],
+es:['Tu asistente inteligente','¿Cómo puedo ayudarte?']
+};
+document.getElementById('subtitle').textContent=names[lang][0];
+document.getElementById('heading').textContent=names[lang][1];
+}
+</script>
+</body>
+</html>
