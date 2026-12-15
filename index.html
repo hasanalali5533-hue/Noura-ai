@@ -61,14 +61,37 @@ cv:'ساعدني في كتابة سيرتي الذاتية: '
 document.getElementById('question').value=examples[type];
 document.getElementById('question').focus();
 }
-function send(){
+async function send(){
 let q=document.getElementById('question').value.trim();
 let r=document.getElementById('result');
 r.hidden=false;
-if(!q){r.textContent='يرجى كتابة طلبك أولاً.';return;}
-r.textContent=lang==='ar'
-?'مرحباً بك في Noura AI ✨ هذه نسخة تجريبية. تم استقبال طلبك بنجاح. سنربط محرك الذكاء الاصطناعي الحقيقي في المرحلة القادمة.'
-:'Welcome to Noura AI ✨ This is a demo version. Your request was received. We will connect the AI engine in the next stage.';
+
+if(!q){
+r.textContent='يرجى كتابة طلبك أولاً.';
+return;
+}
+
+r.textContent='جاري التفكير...';
+
+try{
+let response=await fetch('https://noura-ai-server.hasan-alali5533.workers.dev/',{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({message:q})
+});
+
+let data=await response.json();
+
+if(!response.ok){
+throw new Error(data.error || 'حدث خطأ في الاتصال.');
+}
+
+r.textContent=data.reply || data.text || 'لم يصل رد من الذكاء الاصطناعي.';
+
+}catch(error){
+r.textContent='عذراً، حدث خطأ في الاتصال. حاول مرة أخرى.';
+console.error(error);
+}
 }
 function changeLang(){
 lang=document.getElementById('lang').value;
