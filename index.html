@@ -1,90 +1,611 @@
-const HISTORY_KEY = 'noura_chat_history_v1';
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101426">
+  <meta name="description" content="Noura AI - مساعدتك الذكية، دائماً بجانبك">
+  <title>Noura AI | مساعدتك الذكية</title>
 
-let chatHistory = [];
+  <style>
+    :root {
+      --bg: #0c1020;
+      --panel: #151b30;
+      --panel2: #1c2440;
+      --text: #f5f6ff;
+      --muted: #aab2ca;
+      --accent: #9c8cff;
+      --accent2: #63d8d0;
+      --border: rgba(255,255,255,.09);
+    }
 
-try {
-  chatHistory = JSON.parse(
-    localStorage.getItem(HISTORY_KEY) || '[]'
-  );
+    * { box-sizing: border-box; }
 
-  if (!Array.isArray(chatHistory)) {
-    chatHistory = [];
-  }
-} catch {
-  chatHistory = [];
-}
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 15% 10%, #292451 0, transparent 38%),
+        radial-gradient(ellipse at 85% 85%, #153b4a 0, transparent 35%),
+        var(--bg);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
 
-async function send() {
-  const q = document.getElementById('question').value.trim();
-  const r = document.getElementById('result');
+    button, textarea { font: inherit; }
 
-  r.hidden = false;
+    .app {
+      width: min(900px, 100%);
+      min-height: 100vh;
+      margin: auto;
+      padding: 22px 16px;
+      display: flex;
+      flex-direction: column;
+    }
 
-  if (!q) {
-    r.textContent = 'يرجى كتابة طلبك أولاً.';
-    return;
-  }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 4px 22px;
+      border-bottom: 1px solid var(--border);
+    }
 
-  r.textContent = 'جاري التفكير...';
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
 
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 90000);
+    .logo {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #a18bff, #55d9d0);
+      color: #101426;
+      font-size: 25px;
+      font-weight: 900;
+      box-shadow: 0 8px 30px #8f7cff33;
+    }
 
-  try {
-    const response = await fetch(
-      'https://noura-ai-server.hasan-alali5533.workers.dev/',
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          message: q,
-          history: chatHistory.slice(-10)
-        }),
-        signal: controller.signal
+    h1 {
+      font-size: 21px;
+      margin: 0;
+      letter-spacing: .3px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 4px;
+    }
+
+    .online {
+      color: #76e3c2;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .online::before {
+      content: "";
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      margin-left: 6px;
+      border-radius: 50%;
+      background: #76e3c2;
+    }
+
+    .welcome {
+      text-align: center;
+      padding: 42px 12px 24px;
+    }
+
+    .welcome-icon {
+      font-size: 42px;
+      margin-bottom: 10px;
+    }
+
+    .welcome h2 {
+      margin: 0 0 10px;
+      font-size: clamp(22px, 5vw, 30px);
+    }
+
+    .welcome p {
+      color: var(--muted);
+      margin: 0;
+      line-height: 1.8;
+      font-size: 14px;
+    }
+
+    .suggestions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 9px;
+      margin-top: 20px;
+    }
+
+    .suggestion {
+      background: #ffffff0a;
+      color: #e4e6f5;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 9px 13px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .suggestion:hover {
+      background: #9c8cff22;
+      border-color: var(--accent);
+    }
+
+    .chat {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      padding: 10px 0 20px;
+    }
+
+    .message {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      max-width: 90%;
+      animation: appear .2s ease;
+    }
+
+    .message.user {
+      align-self: flex-start;
+      flex-direction: row-reverse;
+    }
+
+    .message.assistant {
+      align-self: flex-end;
+    }
+
+    .avatar {
+      flex: 0 0 34px;
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      background: var(--panel2);
+      font-size: 17px;
+    }
+
+    .assistant .avatar {
+      background: linear-gradient(135deg, #a18bff, #55d9d0);
+      color: #101426;
+    }
+
+    .bubble {
+      padding: 12px 15px;
+      border: 1px solid var(--border);
+      border-radius: 17px;
+      background: var(--panel);
+      line-height: 1.85;
+      font-size: 14px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .user .bubble {
+      background: #6658a8;
+      border-color: #8c7cdb;
+      border-top-left-radius: 5px;
+    }
+
+    .assistant .bubble {
+      border-top-right-radius: 5px;
+    }
+
+    .typing {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .typing span {
+      animation: blink 1s infinite;
+    }
+
+    .composer {
+      position: sticky;
+      bottom: 0;
+      padding: 14px 0 5px;
+      background: linear-gradient(transparent, var(--bg) 20%);
+    }
+
+    .input-box {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      padding: 10px;
+      background: var(--panel);
+      border: 1px solid #ffffff20;
+      border-radius: 20px;
+      box-shadow: 0 12px 40px #0003;
+    }
+
+    textarea {
+      flex: 1;
+      min-width: 0;
+      max-height: 150px;
+      min-height: 45px;
+      resize: vertical;
+      border: 0;
+      outline: 0;
+      color: var(--text);
+      background: transparent;
+      padding: 12px 8px;
+      line-height: 1.6;
+    }
+
+    textarea::placeholder { color: #8992ad; }
+
+    .send {
+      width: 46px;
+      height: 46px;
+      border: 0;
+      border-radius: 15px;
+      cursor: pointer;
+      color: #11152a;
+      font-size: 20px;
+      font-weight: bold;
+      background: linear-gradient(135deg, #a18bff, #62d9d0);
+    }
+
+    .send:disabled {
+      opacity: .45;
+      cursor: not-allowed;
+    }
+
+    .tools {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 4px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .clear {
+      color: #c4b8ff;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      padding: 6px;
+    }
+
+    .clear:hover { color: white; }
+
+    footer {
+      text-align: center;
+      color: #78819b;
+      font-size: 11px;
+      padding: 15px 0 4px;
+    }
+
+    @keyframes appear {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes blink {
+      50% { opacity: .25; }
+    }
+
+    @media (max-width: 600px) {
+      .app { padding: 12px 12px; }
+      header { padding-bottom: 16px; }
+      .welcome { padding-top: 32px; }
+      .message { max-width: 96%; }
+      .bubble { font-size: 13px; }
+      .online { font-size: 10px; }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="app">
+    <header>
+      <div class="brand">
+        <div class="logo">N</div>
+        <div>
+          <h1>Noura AI</h1>
+          <div class="subtitle">رفيقتك الذكية في كل وقت</div>
+        </div>
+      </div>
+      <div class="online">متاحة للمحادثة</div>
+    </header>
+
+    <section class="welcome" id="welcome">
+      <div class="welcome-icon">✦</div>
+      <h2>أهلاً بك، أنا نورا</h2>
+      <p>
+        يسعدني وجودك هنا. اسألني عما تريد،<br>
+        وسأبذل جهدي لمساعدتك.
+      </p>
+      <div class="suggestions">
+        <button class="suggestion" data-question="عرّفي بنفسك يا نورا">من أنتِ؟</button>
+        <button class="suggestion" data-question="ساعديني في تنظيم يومي">تنظيم يومي</button>
+        <button class="suggestion" data-question="علّميني شيئاً جديداً">تعلّم شيء جديد</button>
+      </div>
+    </section>
+
+    <section class="chat" id="chat" aria-live="polite"></section>
+
+    <section class="composer">
+      <div class="input-box">
+        <textarea
+          id="question"
+          rows="1"
+          maxlength="20000"
+          placeholder="اكتب رسالتك إلى نورا..."
+          aria-label="رسالتك"
+        ></textarea>
+        <button class="send" id="sendButton" aria-label="إرسال">➤</button>
+      </div>
+      <div class="tools">
+        <span id="status">نورا جاهزة للاستماع إليك</span>
+        <button class="clear" id="clearButton">مسح المحادثة</button>
+      </div>
+    </section>
+
+    <footer>
+      Noura AI · ذكاء اصطناعي لمساعدتك
+    </footer>
+  </main>
+
+  <script>
+    const API_URL =
+      'https://noura-ai-server.hasan-alali5533.workers.dev/';
+
+    const HISTORY_KEY = 'noura_chat_history_v1';
+
+    const questionInput = document.getElementById('question');
+    const chat = document.getElementById('chat');
+    const welcome = document.getElementById('welcome');
+    const sendButton = document.getElementById('sendButton');
+    const clearButton = document.getElementById('clearButton');
+    const statusText = document.getElementById('status');
+
+    let chatHistory = [];
+    let isSending = false;
+
+    function loadHistory() {
+      try {
+        const saved = JSON.parse(
+          localStorage.getItem(HISTORY_KEY) || '[]'
+        );
+
+        if (Array.isArray(saved)) {
+          chatHistory = saved
+            .filter(item =>
+              item &&
+              ['user', 'model'].includes(item.role) &&
+              typeof item.text === 'string'
+            )
+            .slice(-10);
+        }
+      } catch {
+        chatHistory = [];
       }
-    );
 
-    const text = await response.text();
+      chatHistory.forEach(item => {
+        addMessage(
+          item.role === 'user' ? 'user' : 'assistant',
+          item.text
+        );
+      });
 
-    let data;
-    try {
-      data = JSON.parse(text);
-    } catch {
-      throw new Error('رد الخادم ليس بصيغة JSON صحيحة: ' + text.slice(0, 300));
+      updateWelcome();
     }
 
-    if (!response.ok) {
-      throw new Error(data.error || data.reply || 'خطأ HTTP: ' + response.status);
+    function saveHistory() {
+      chatHistory = chatHistory.slice(-10);
+
+      try {
+        localStorage.setItem(
+          HISTORY_KEY,
+          JSON.stringify(chatHistory)
+        );
+      } catch (error) {
+        console.warn('Could not save chat history:', error);
+      }
     }
 
-    const reply = data.reply || data.text || 'لم يصل رد من الذكاء الاصطناعي.';
+    function addMessage(role, text) {
+      const row = document.createElement('div');
+      row.className = 'message ' + role;
 
-    r.textContent = reply;
+      const avatar = document.createElement('div');
+      avatar.className = 'avatar';
+      avatar.textContent = role === 'user' ? '●' : '✦';
 
-    chatHistory.push(
-      { role: 'user', text: q },
-      { role: 'model', text: reply }
-    );
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble';
+      bubble.textContent = text;
 
-    chatHistory = chatHistory.slice(-10);
+      row.appendChild(avatar);
+      row.appendChild(bubble);
+      chat.appendChild(row);
 
-    localStorage.setItem(
-      HISTORY_KEY,
-      JSON.stringify(chatHistory)
-    );
+      row.scrollIntoView({
+        behavior: 'smooth',
+        block: 'end'
+      });
 
-  } catch (error) {
-    console.error('Noura AI error:', error);
-
-    if (error.name === 'AbortError') {
-      r.textContent = 'انتهت مهلة الانتظار. لم يصل رد من الخادم خلال 90 ثانية.';
-    } else {
-      r.textContent = 'تفاصيل الخطأ: ' + error.message;
+      return row;
     }
 
-  } finally {
-    clearTimeout(timeout);
-  }
-}
+    function updateWelcome() {
+      welcome.hidden = chatHistory.length > 0;
+    }
+
+    function setBusy(busy) {
+      isSending = busy;
+      sendButton.disabled = busy;
+      questionInput.disabled = busy;
+      sendButton.textContent = busy ? '…' : '➤';
+      statusText.textContent = busy
+        ? 'نورا تفكر في إجابتك...'
+        : 'نورا جاهزة للاستماع إليك';
+    }
+
+    async function send() {
+      if (isSending) return;
+
+      const q = questionInput.value.trim();
+      if (!q) {
+        questionInput.focus();
+        return;
+      }
+
+      questionInput.value = '';
+      questionInput.style.height = '45px';
+
+      updateWelcome();
+      addMessage('user', q);
+      setBusy(true);
+
+      const typingRow = addMessage(
+        'assistant',
+        'نورا تكتب الآن...'
+      );
+
+      const controller = new AbortController();
+      const timeout = setTimeout(
+        () => controller.abort(),
+        90000
+      );
+
+      try {
+        const response = await fetch(API_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            message: q,
+            history: chatHistory.slice(-10)
+          }),
+          signal: controller.signal
+        });
+
+        const responseText = await response.text();
+
+        let data;
+        try {
+          data = JSON.parse(responseText);
+        } catch {
+          throw new Error(
+            'تعذّر قراءة رد الخادم. يرجى المحاولة لاحقاً.'
+          );
+        }
+
+        if (!response.ok) {
+          throw new Error(
+            data.error || 'حدث خطأ في الخادم: ' + response.status
+          );
+        }
+
+        const reply = data.reply || data.text;
+
+        if (!reply || typeof reply !== 'string') {
+          throw new Error('لم يصل رد صالح من نورا.');
+        }
+
+        typingRow.querySelector('.bubble').textContent = reply;
+
+        chatHistory.push(
+          { role: 'user', text: q },
+          { role: 'model', text: reply }
+        );
+
+        saveHistory();
+        updateWelcome();
+
+      } catch (error) {
+        console.error('Noura AI error:', error);
+
+        let message;
+
+        if (error.name === 'AbortError') {
+          message = 'تأخر الرد أكثر من المتوقع. يرجى المحاولة مرة أخرى.';
+        } else if (error instanceof TypeError) {
+          message = 'تعذّر الاتصال بالخادم. تحقق من اتصال الإنترنت وحاول مجدداً.';
+        } else {
+          message = error.message || 'حدث خطأ غير متوقع.';
+        }
+
+        typingRow.querySelector('.bubble').textContent =
+          'عذراً، ' + message;
+
+      } finally {
+        clearTimeout(timeout);
+        setBusy(false);
+        questionInput.focus();
+      }
+    }
+
+    function clearChat() {
+      if (isSending) return;
+
+      const confirmed = confirm(
+        'هل تريد مسح سجل المحادثة المحفوظ على هذا الجهاز؟'
+      );
+
+      if (!confirmed) return;
+
+      chatHistory = [];
+      chat.innerHTML = '';
+
+      try {
+        localStorage.removeItem(HISTORY_KEY);
+      } catch (error) {
+        console.warn(error);
+      }
+
+      updateWelcome();
+      statusText.textContent = 'بدأنا محادثة جديدة';
+    }
+
+    sendButton.addEventListener('click', send);
+    clearButton.addEventListener('click', clearChat);
+
+    questionInput.addEventListener('keydown', event => {
+      if (
+        event.key === 'Enter' &&
+        !event.shiftKey &&
+        !event.isComposing
+      ) {
+        event.preventDefault();
+        send();
+      }
+    });
+
+    questionInput.addEventListener('input', () => {
+      questionInput.style.height = '45px';
+      questionInput.style.height =
+        Math.min(questionInput.scrollHeight, 150) + 'px';
+    });
+
+    document.querySelectorAll('.suggestion').forEach(button => {
+      button.addEventListener('click', () => {
+        questionInput.value = button.dataset.question;
+        send();
+      });
+    });
+
+    loadHistory();
+  </script>
+</body>
+</html>
