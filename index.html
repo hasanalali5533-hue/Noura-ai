@@ -1,3 +1,19 @@
+const HISTORY_KEY = 'noura_chat_history_v1';
+
+let chatHistory = [];
+
+try {
+  chatHistory = JSON.parse(
+    localStorage.getItem(HISTORY_KEY) || '[]'
+  );
+
+  if (!Array.isArray(chatHistory)) {
+    chatHistory = [];
+  }
+} catch {
+  chatHistory = [];
+}
+
 async function send() {
   const q = document.getElementById('question').value.trim();
   const r = document.getElementById('result');
@@ -22,7 +38,10 @@ async function send() {
         headers: {
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify({ message: q }),
+        body: JSON.stringify({
+          message: q,
+          history: chatHistory.slice(-10)
+        }),
         signal: controller.signal
       }
     );
@@ -40,7 +59,21 @@ async function send() {
       throw new Error(data.error || data.reply || 'خطأ HTTP: ' + response.status);
     }
 
-    r.textContent = data.reply || data.text || 'لم يصل رد من الذكاء الاصطناعي.';
+    const reply = data.reply || data.text || 'لم يصل رد من الذكاء الاصطناعي.';
+
+    r.textContent = reply;
+
+    chatHistory.push(
+      { role: 'user', text: q },
+      { role: 'model', text: reply }
+    );
+
+    chatHistory = chatHistory.slice(-10);
+
+    localStorage.setItem(
+      HISTORY_KEY,
+      JSON.stringify(chatHistory)
+    );
 
   } catch (error) {
     console.error('Noura AI error:', error);
