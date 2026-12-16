@@ -1,611 +1,511 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#101426">
-  <meta name="description" content="Noura AI - مساعدتك الذكية، دائماً بجانبك">
-  <title>Noura AI | مساعدتك الذكية</title>
-
-  <style>
-    :root {
-      --bg: #0c1020;
-      --panel: #151b30;
-      --panel2: #1c2440;
-      --text: #f5f6ff;
-      --muted: #aab2ca;
-      --accent: #9c8cff;
-      --accent2: #63d8d0;
-      --border: rgba(255,255,255,.09);
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      color: var(--text);
-      background:
-        radial-gradient(ellipse at 15% 10%, #292451 0, transparent 38%),
-        radial-gradient(ellipse at 85% 85%, #153b4a 0, transparent 35%),
-        var(--bg);
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-    }
-
-    button, textarea { font: inherit; }
-
-    .app {
-      width: min(900px, 100%);
-      min-height: 100vh;
-      margin: auto;
-      padding: 22px 16px;
-      display: flex;
-      flex-direction: column;
-    }
-
-    header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 12px 4px 22px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .logo {
-      width: 48px;
-      height: 48px;
-      display: grid;
-      place-items: center;
-      border-radius: 16px;
-      background: linear-gradient(135deg, #a18bff, #55d9d0);
-      color: #101426;
-      font-size: 25px;
-      font-weight: 900;
-      box-shadow: 0 8px 30px #8f7cff33;
-    }
-
-    h1 {
-      font-size: 21px;
-      margin: 0;
-      letter-spacing: .3px;
-    }
-
-    .subtitle {
-      color: var(--muted);
-      font-size: 12px;
-      margin-top: 4px;
-    }
-
-    .online {
-      color: #76e3c2;
-      font-size: 12px;
-      white-space: nowrap;
-    }
-
-    .online::before {
-      content: "";
-      display: inline-block;
-      width: 7px;
-      height: 7px;
-      margin-left: 6px;
-      border-radius: 50%;
-      background: #76e3c2;
-    }
-
-    .welcome {
-      text-align: center;
-      padding: 42px 12px 24px;
-    }
-
-    .welcome-icon {
-      font-size: 42px;
-      margin-bottom: 10px;
-    }
-
-    .welcome h2 {
-      margin: 0 0 10px;
-      font-size: clamp(22px, 5vw, 30px);
-    }
-
-    .welcome p {
-      color: var(--muted);
-      margin: 0;
-      line-height: 1.8;
-      font-size: 14px;
-    }
-
-    .suggestions {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 9px;
-      margin-top: 20px;
-    }
-
-    .suggestion {
-      background: #ffffff0a;
-      color: #e4e6f5;
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 9px 13px;
-      cursor: pointer;
-      font-size: 12px;
-    }
-
-    .suggestion:hover {
-      background: #9c8cff22;
-      border-color: var(--accent);
-    }
-
-    .chat {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 15px;
-      padding: 10px 0 20px;
-    }
-
-    .message {
-      display: flex;
-      gap: 10px;
-      align-items: flex-start;
-      max-width: 90%;
-      animation: appear .2s ease;
-    }
-
-    .message.user {
-      align-self: flex-start;
-      flex-direction: row-reverse;
-    }
-
-    .message.assistant {
-      align-self: flex-end;
-    }
-
-    .avatar {
-      flex: 0 0 34px;
-      width: 34px;
-      height: 34px;
-      display: grid;
-      place-items: center;
-      border-radius: 12px;
-      background: var(--panel2);
-      font-size: 17px;
-    }
-
-    .assistant .avatar {
-      background: linear-gradient(135deg, #a18bff, #55d9d0);
-      color: #101426;
-    }
-
-    .bubble {
-      padding: 12px 15px;
-      border: 1px solid var(--border);
-      border-radius: 17px;
-      background: var(--panel);
-      line-height: 1.85;
-      font-size: 14px;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-    }
-
-    .user .bubble {
-      background: #6658a8;
-      border-color: #8c7cdb;
-      border-top-left-radius: 5px;
-    }
-
-    .assistant .bubble {
-      border-top-right-radius: 5px;
-    }
-
-    .typing {
-      color: var(--muted);
-      font-size: 13px;
-    }
-
-    .typing span {
-      animation: blink 1s infinite;
-    }
-
-    .composer {
-      position: sticky;
-      bottom: 0;
-      padding: 14px 0 5px;
-      background: linear-gradient(transparent, var(--bg) 20%);
-    }
-
-    .input-box {
-      display: flex;
-      align-items: flex-end;
-      gap: 10px;
-      padding: 10px;
-      background: var(--panel);
-      border: 1px solid #ffffff20;
-      border-radius: 20px;
-      box-shadow: 0 12px 40px #0003;
-    }
-
-    textarea {
-      flex: 1;
-      min-width: 0;
-      max-height: 150px;
-      min-height: 45px;
-      resize: vertical;
-      border: 0;
-      outline: 0;
-      color: var(--text);
-      background: transparent;
-      padding: 12px 8px;
-      line-height: 1.6;
-    }
-
-    textarea::placeholder { color: #8992ad; }
-
-    .send {
-      width: 46px;
-      height: 46px;
-      border: 0;
-      border-radius: 15px;
-      cursor: pointer;
-      color: #11152a;
-      font-size: 20px;
-      font-weight: bold;
-      background: linear-gradient(135deg, #a18bff, #62d9d0);
-    }
-
-    .send:disabled {
-      opacity: .45;
-      cursor: not-allowed;
-    }
-
-    .tools {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 4px;
-      color: var(--muted);
-      font-size: 11px;
-    }
-
-    .clear {
-      color: #c4b8ff;
-      border: 0;
-      background: transparent;
-      cursor: pointer;
-      padding: 6px;
-    }
-
-    .clear:hover { color: white; }
-
-    footer {
-      text-align: center;
-      color: #78819b;
-      font-size: 11px;
-      padding: 15px 0 4px;
-    }
-
-    @keyframes appear {
-      from { opacity: 0; transform: translateY(5px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    @keyframes blink {
-      50% { opacity: .25; }
-    }
-
-    @media (max-width: 600px) {
-      .app { padding: 12px 12px; }
-      header { padding-bottom: 16px; }
-      .welcome { padding-top: 32px; }
-      .message { max-width: 96%; }
-      .bubble { font-size: 13px; }
-      .online { font-size: 10px; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101426">
+<meta name="description" content="Noura AI - مساعدتك الذكية">
+<title>Noura AI | مساعدتك الذكية</title>
+<style>
+:root{--bg:#0c1020;--panel:#151b30;--panel2:#1c2440;--text:#f5f6ff;--muted:#aab2ca;--accent:#9c8cff;--accent2:#63d8d0;--border:rgba(255,255,255,.09)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--text);background:radial-gradient(ellipse at 15% 10%,#292451 0,transparent 38%),radial-gradient(ellipse at 85% 85%,#153b4a 0,transparent 35%),var(--bg);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+.app{width:min(900px,100%);min-height:100vh;margin:auto;padding:18px 16px;display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 4px 18px;border-bottom:1px solid var(--border)}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:46px;height:46px;display:grid;place-items:center;border-radius:16px;background:linear-gradient(135deg,#a18bff,#55d9d0);color:#101426;font-size:25px;font-weight:900}
+h1{font-size:21px;margin:0}
+.subtitle{color:var(--muted);font-size:12px;margin-top:4px}
+.header-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.online{color:#76e3c2;font-size:12px}
+.small-btn,.primary-btn,.secondary-btn,.danger-btn{border:1px solid var(--border);border-radius:12px;padding:9px 12px;color:var(--text);background:var(--panel2);font-size:12px}
+.primary-btn{background:linear-gradient(135deg,#a18bff,#62d9d0);color:#101426;border:0;font-weight:700}
+.danger-btn{color:#ffaaaa}
+.account-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 2px;color:var(--muted);font-size:12px}
+.account-actions{display:flex;gap:7px;flex-wrap:wrap}
+.welcome{text-align:center;padding:35px 12px 22px}
+.welcome-icon{font-size:40px;margin-bottom:10px}
+.welcome h2{margin:0 0 10px;font-size:clamp(22px,5vw,30px)}
+.welcome p{color:var(--muted);margin:0;line-height:1.8;font-size:14px}
+.suggestions{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin-top:20px}
+.suggestion{background:#ffffff0a;color:#e4e6f5;border:1px solid var(--border);border-radius:20px;padding:9px 13px;font-size:12px}
+.chat{flex:1;display:flex;flex-direction:column;gap:15px;padding:10px 0 20px}
+.message{display:flex;gap:10px;align-items:flex-start;max-width:90%;animation:appear .2s ease}
+.message.user{align-self:flex-start;flex-direction:row-reverse}
+.message.assistant{align-self:flex-end}
+.avatar{flex:0 0 34px;width:34px;height:34px;display:grid;place-items:center;border-radius:12px;background:var(--panel2);font-size:17px}
+.assistant .avatar{background:linear-gradient(135deg,#a18bff,#55d9d0);color:#101426}
+.bubble{padding:12px 15px;border:1px solid var(--border);border-radius:17px;background:var(--panel);line-height:1.85;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.user .bubble{background:#6658a8;border-color:#8c7cdb;border-top-left-radius:5px}
+.assistant .bubble{border-top-right-radius:5px}
+.composer{position:sticky;bottom:0;padding:14px 0 5px;background:linear-gradient(transparent,var(--bg) 20%)}
+.input-box{display:flex;align-items:flex-end;gap:10px;padding:10px;background:var(--panel);border:1px solid #ffffff20;border-radius:20px;box-shadow:0 12px 40px #0003}
+textarea{flex:1;min-width:0;max-height:150px;min-height:45px;resize:vertical;border:0;outline:0;color:var(--text);background:transparent;padding:12px 8px;line-height:1.6}
+textarea::placeholder{color:#8992ad}
+.send{width:46px;height:46px;border:0;border-radius:15px;color:#11152a;font-size:20px;font-weight:bold;background:linear-gradient(135deg,#a18bff,#62d9d0)}
+.send:disabled{opacity:.45;cursor:not-allowed}
+.tools{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 4px;color:var(--muted);font-size:11px}
+.clear{color:#c4b8ff;border:0;background:transparent;padding:6px}
+footer{text-align:center;color:#78819b;font-size:11px;padding:15px 0 4px}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:16px;margin:12px 0}
+.panel h3{margin:0 0 12px;font-size:16px}
+.field{display:flex;flex-direction:column;gap:6px;margin:10px 0;text-align:right}
+.field label{font-size:12px;color:var(--muted)}
+.field input{width:100%;padding:12px;border-radius:11px;border:1px solid var(--border);background:#0d1327;color:var(--text);outline:none}
+.field input:focus{border-color:var(--accent)}
+.form-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.notice{font-size:12px;line-height:1.7;color:var(--muted);margin-top:10px}
+.hidden{display:none!important}
+.list-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px}
+.list-item:last-child{border-bottom:0}
+.list-item span{overflow-wrap:anywhere}
+select{max-width:100%;padding:9px;border-radius:10px;background:var(--panel2);color:var(--text);border:1px solid var(--border)}
+@keyframes appear{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:600px){.app{padding:12px}.header-actions{justify-content:flex-end}.message{max-width:96%}.bubble{font-size:13px}.online{display:none}}
+</style>
 </head>
-
 <body>
-  <main class="app">
-    <header>
-      <div class="brand">
-        <div class="logo">N</div>
-        <div>
-          <h1>Noura AI</h1>
-          <div class="subtitle">رفيقتك الذكية في كل وقت</div>
-        </div>
-      </div>
-      <div class="online">متاحة للمحادثة</div>
-    </header>
+<main class="app">
+<header>
+  <div class="brand">
+    <div class="logo">N</div>
+    <div><h1>Noura AI</h1><div class="subtitle">رفيقتك الذكية في كل وقت</div></div>
+  </div>
+  <div class="header-actions">
+    <span class="online">متاحة للمحادثة</span>
+    <button class="small-btn" id="accountButton">حسابي</button>
+  </div>
+</header>
 
-    <section class="welcome" id="welcome">
-      <div class="welcome-icon">✦</div>
-      <h2>أهلاً بك، أنا نورا</h2>
-      <p>
-        يسعدني وجودك هنا. اسألني عما تريد،<br>
-        وسأبذل جهدي لمساعدتك.
-      </p>
-      <div class="suggestions">
-        <button class="suggestion" data-question="عرّفي بنفسك يا نورا">من أنتِ؟</button>
-        <button class="suggestion" data-question="ساعديني في تنظيم يومي">تنظيم يومي</button>
-        <button class="suggestion" data-question="علّميني شيئاً جديداً">تعلّم شيء جديد</button>
-      </div>
-    </section>
+<section class="account-bar">
+  <span id="accountStatus">تستخدم نورا كزائر</span>
+  <div class="account-actions">
+    <button class="small-btn" id="newChatButton">محادثة جديدة</button>
+    <button class="small-btn hidden" id="historyButton">محادثاتي</button>
+    <button class="small-btn hidden" id="memoryButton">ذكرياتي</button>
+    <button class="danger-btn hidden" id="logoutButton">تسجيل الخروج</button>
+  </div>
+</section>
 
-    <section class="chat" id="chat" aria-live="polite"></section>
+<section id="authPanel" class="panel hidden">
+  <h3 id="authTitle">تسجيل الدخول</h3>
+  <form id="authForm">
+    <div class="field">
+      <label for="email">البريد الإلكتروني</label>
+      <input id="email" type="email" autocomplete="email" required maxlength="254" placeholder="name@example.com">
+    </div>
+    <div class="field">
+      <label for="password">كلمة المرور</label>
+      <input id="password" type="password" autocomplete="current-password" required minlength="12" maxlength="128" placeholder="12 حرفاً على الأقل">
+    </div>
+    <div class="form-actions">
+      <button class="primary-btn" id="authSubmit" type="submit">دخول</button>
+      <button class="secondary-btn" id="switchAuth" type="button">إنشاء حساب جديد</button>
+      <button class="small-btn" id="closeAuth" type="button">إغلاق</button>
+    </div>
+  </form>
+  <p class="notice" id="authNotice">كلمة المرور يجب أن تحتوي على 12 حرفاً على الأقل. لا تشاركها مع أي شخص.</p>
+</section>
 
-    <section class="composer">
-      <div class="input-box">
-        <textarea
-          id="question"
-          rows="1"
-          maxlength="20000"
-          placeholder="اكتب رسالتك إلى نورا..."
-          aria-label="رسالتك"
-        ></textarea>
-        <button class="send" id="sendButton" aria-label="إرسال">➤</button>
-      </div>
-      <div class="tools">
-        <span id="status">نورا جاهزة للاستماع إليك</span>
-        <button class="clear" id="clearButton">مسح المحادثة</button>
-      </div>
-    </section>
+<section id="historyPanel" class="panel hidden">
+  <h3>محادثاتي السابقة</h3>
+  <div id="conversationList"></div>
+  <button class="small-btn" id="closeHistory">إغلاق</button>
+</section>
 
-    <footer>
-      Noura AI · ذكاء اصطناعي لمساعدتك
-    </footer>
-  </main>
+<section id="memoryPanel" class="panel hidden">
+  <h3>ذكرياتي المحفوظة</h3>
+  <p class="notice">يمكنك حفظ معلومات تريد من نورا تذكّرها في محادثاتك القادمة.</p>
+  <div class="field">
+    <label for="memoryText">ذكرى جديدة</label>
+    <input id="memoryText" maxlength="2000" placeholder="مثلاً: أفضّل الإجابات باللغة العربية">
+  </div>
+  <button class="primary-btn" id="addMemoryButton">حفظ الذكرى</button>
+  <div id="memoryList"></div>
+  <button class="small-btn" id="closeMemory">إغلاق</button>
+</section>
 
-  <script>
-    const API_URL =
-      'https://noura-ai-server.hasan-alali5533.workers.dev/';
+<section class="welcome" id="welcome">
+  <div class="welcome-icon">✦</div>
+  <h2>أهلاً بك، أنا نورا</h2>
+  <p>يسعدني وجودك هنا. اسألني عما تريد،<br>وسأبذل جهدي لمساعدتك.</p>
+  <div class="suggestions">
+    <button class="suggestion" data-question="عرّفي بنفسك يا نورا">من أنتِ؟</button>
+    <button class="suggestion" data-question="ساعديني في تنظيم يومي">تنظيم يومي</button>
+    <button class="suggestion" data-question="علّميني شيئاً جديداً">تعلّم شيء جديد</button>
+  </div>
+</section>
 
-    const HISTORY_KEY = 'noura_chat_history_v1';
+<section class="chat" id="chat" aria-live="polite"></section>
 
-    const questionInput = document.getElementById('question');
-    const chat = document.getElementById('chat');
-    const welcome = document.getElementById('welcome');
-    const sendButton = document.getElementById('sendButton');
-    const clearButton = document.getElementById('clearButton');
-    const statusText = document.getElementById('status');
+<section class="composer">
+  <div class="input-box">
+    <textarea id="question" rows="1" maxlength="20000" placeholder="اكتب رسالتك إلى نورا..." aria-label="رسالتك"></textarea>
+    <button class="send" id="sendButton" aria-label="إرسال">➤</button>
+  </div>
+  <div class="tools">
+    <span id="status">نورا جاهزة للاستماع إليك</span>
+    <button class="clear" id="clearButton">مسح المحادثة</button>
+  </div>
+</section>
+<footer>Noura AI · ذكاء اصطناعي لمساعدتك</footer>
+</main>
 
-    let chatHistory = [];
-    let isSending = false;
+<script>
+const API_URL='https://noura-ai-server.hasan-alali5533.workers.dev/';
+const HISTORY_KEY='noura_chat_history_v1';
+const TOKEN_KEY='noura_session_token_v1';
 
-    function loadHistory() {
-      try {
-        const saved = JSON.parse(
-          localStorage.getItem(HISTORY_KEY) || '[]'
-        );
+const $=id=>document.getElementById(id);
+const questionInput=$('question');
+const chat=$('chat');
+const welcome=$('welcome');
+const sendButton=$('sendButton');
+const statusText=$('status');
 
-        if (Array.isArray(saved)) {
-          chatHistory = saved
-            .filter(item =>
-              item &&
-              ['user', 'model'].includes(item.role) &&
-              typeof item.text === 'string'
-            )
-            .slice(-10);
-        }
-      } catch {
-        chatHistory = [];
-      }
+let chatHistory=[];
+let isSending=false;
+let token=localStorage.getItem(TOKEN_KEY)||'';
+let currentUser=null;
+let currentConversationId=null;
+let authMode='login';
 
-      chatHistory.forEach(item => {
-        addMessage(
-          item.role === 'user' ? 'user' : 'assistant',
-          item.text
-        );
-      });
+function showPanel(id){
+  ['authPanel','historyPanel','memoryPanel'].forEach(x=>$(x).classList.add('hidden'));
+  if(id) $(id).classList.remove('hidden');
+}
+function setStatus(text){statusText.textContent=text;}
 
-      updateWelcome();
+async function api(action,payload={},authenticated=true){
+  const headers={'Content-Type':'application/json'};
+  if(authenticated&&token) headers.Authorization='Bearer '+token;
+  const response=await fetch(API_URL,{
+    method:'POST',headers,
+    body:JSON.stringify({action,...payload})
+  });
+  const raw=await response.text();
+  let data;
+  try{data=JSON.parse(raw)}catch{throw new Error('تعذّرت قراءة استجابة الخادم.')}
+  if(!response.ok) throw new Error(data.error||data.message||('خطأ في الخادم: '+response.status));
+  return data;
+}
+
+function addMessage(role,text){
+  const row=document.createElement('div');
+  row.className='message '+role;
+  const avatar=document.createElement('div');
+  avatar.className='avatar';
+  avatar.textContent=role==='user'?'●':'✦';
+  const bubble=document.createElement('div');
+  bubble.className='bubble';
+  bubble.textContent=text;
+  row.append(avatar,bubble);
+  chat.appendChild(row);
+  row.scrollIntoView({behavior:'smooth',block:'end'});
+  return row;
+}
+function updateWelcome(){
+  welcome.hidden=chat.children.length>0;
+}
+function clearDisplayedChat(){
+  chat.innerHTML='';
+  chatHistory=[];
+  updateWelcome();
+}
+function loadGuestHistory(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]');
+    if(Array.isArray(saved)){
+      chatHistory=saved.filter(x=>x&&['user','model'].includes(x.role)&&typeof x.text==='string').slice(-10);
     }
+  }catch{chatHistory=[]}
+  chatHistory.forEach(x=>addMessage(x.role==='user'?'user':'assistant',x.text));
+  updateWelcome();
+}
+function saveGuestHistory(){
+  chatHistory=chatHistory.slice(-10);
+  try{localStorage.setItem(HISTORY_KEY,JSON.stringify(chatHistory))}catch(e){console.warn(e)}
+}
+function setBusy(busy){
+  isSending=busy;
+  sendButton.disabled=busy;
+  questionInput.disabled=busy;
+  sendButton.textContent=busy?'…':'➤';
+  setStatus(busy?'نورا تفكر في إجابتك...':'نورا جاهزة للاستماع إليك');
+}
+function updateAccountUI(){
+  const loggedIn=!!currentUser;
+  $('accountStatus').textContent=loggedIn?'مسجل الدخول: '+(currentUser.email||'حسابك'):'تستخدم نورا كزائر';
+  $('accountButton').textContent=loggedIn?'إدارة الحساب':'تسجيل الدخول';
+  $('historyButton').classList.toggle('hidden',!loggedIn);
+  $('memoryButton').classList.toggle('hidden',!loggedIn);
+  $('logoutButton').classList.toggle('hidden',!loggedIn);
+}
 
-    function saveHistory() {
-      chatHistory = chatHistory.slice(-10);
+async function checkSession(){
+  if(!token){updateAccountUI();loadGuestHistory();return}
+  try{
+    const data=await api('me');
+    currentUser=data.user||data;
+    updateAccountUI();
+    clearDisplayedChat();
+    await loadConversations();
+  }catch(error){
+    console.warn('Session check:',error);
+    token='';
+    currentUser=null;
+    localStorage.removeItem(TOKEN_KEY);
+    updateAccountUI();
+    loadGuestHistory();
+  }
+}
 
-      try {
-        localStorage.setItem(
-          HISTORY_KEY,
-          JSON.stringify(chatHistory)
-        );
-      } catch (error) {
-        console.warn('Could not save chat history:', error);
-      }
-    }
+function openAuth(mode='login'){
+  authMode=mode;
+  $('authTitle').textContent=mode==='login'?'تسجيل الدخول':'إنشاء حساب جديد';
+  $('authSubmit').textContent=mode==='login'?'دخول':'إنشاء الحساب';
+  $('switchAuth').textContent=mode==='login'?'إنشاء حساب جديد':'لدي حساب بالفعل';
+  $('password').autocomplete=mode==='login'?'current-password':'new-password';
+  $('authNotice').textContent=mode==='login'
+    ?'أدخل بيانات حسابك للمتابعة.'
+    :'كلمة المرور يجب أن تحتوي على 12 حرفاً على الأقل.';
+  showPanel('authPanel');
+}
+$('accountButton').addEventListener('click',()=>{
+  if(currentUser){openAuth('login');$('authNotice').textContent='أنت مسجل الدخول بالفعل بحساب '+currentUser.email}
+  else openAuth('login');
+});
+$('switchAuth').addEventListener('click',()=>openAuth(authMode==='login'?'register':'login'));
+$('closeAuth').addEventListener('click',()=>showPanel(null));
 
-    function addMessage(role, text) {
-      const row = document.createElement('div');
-      row.className = 'message ' + role;
+$('authForm').addEventListener('submit',async event=>{
+  event.preventDefault();
+  const email=$('email').value.trim().toLowerCase();
+  const password=$('password').value;
+  if(password.length<12){$('authNotice').textContent='كلمة المرور يجب أن تحتوي على 12 حرفاً على الأقل.';return}
+  const submit=$('authSubmit');
+  submit.disabled=true;
+  $('authNotice').textContent='جارٍ الاتصال بالخادم...';
+  try{
+    const data=await api(authMode==='login'?'login':'register',{email,password},false);
+    if(!data.token) throw new Error('لم يُرجع الخادم رمز تسجيل الدخول.');
+    token=data.token;
+    localStorage.setItem(TOKEN_KEY,token);
+    currentUser=data.user||{email};
+    $('password').value='';
+    showPanel(null);
+    clearDisplayedChat();
+    updateAccountUI();
+    setStatus('تم تسجيل الدخول بنجاح');
+    await loadConversations();
+  }catch(error){
+    $('authNotice').textContent=error.message||'تعذّر إكمال العملية.';
+  }finally{submit.disabled=false}
+});
 
-      const avatar = document.createElement('div');
-      avatar.className = 'avatar';
-      avatar.textContent = role === 'user' ? '●' : '✦';
+$('logoutButton').addEventListener('click',async()=>{
+  if(!confirm('هل تريد تسجيل الخروج؟'))return;
+  try{await api('logout')}catch(e){console.warn(e)}
+  token='';
+  currentUser=null;
+  currentConversationId=null;
+  localStorage.removeItem(TOKEN_KEY);
+  clearDisplayedChat();
+  loadGuestHistory();
+  updateAccountUI();
+  showPanel(null);
+  setStatus('تم تسجيل الخروج');
+});
 
-      const bubble = document.createElement('div');
-      bubble.className = 'bubble';
-      bubble.textContent = text;
-
-      row.appendChild(avatar);
-      row.appendChild(bubble);
-      chat.appendChild(row);
-
-      row.scrollIntoView({
-        behavior: 'smooth',
-        block: 'end'
-      });
-
-      return row;
-    }
-
-    function updateWelcome() {
-      welcome.hidden = chatHistory.length > 0;
-    }
-
-    function setBusy(busy) {
-      isSending = busy;
-      sendButton.disabled = busy;
-      questionInput.disabled = busy;
-      sendButton.textContent = busy ? '…' : '➤';
-      statusText.textContent = busy
-        ? 'نورا تفكر في إجابتك...'
-        : 'نورا جاهزة للاستماع إليك';
-    }
-
-    async function send() {
-      if (isSending) return;
-
-      const q = questionInput.value.trim();
-      if (!q) {
-        questionInput.focus();
-        return;
-      }
-
-      questionInput.value = '';
-      questionInput.style.height = '45px';
-
-      updateWelcome();
-      addMessage('user', q);
-      setBusy(true);
-
-      const typingRow = addMessage(
-        'assistant',
-        'نورا تكتب الآن...'
-      );
-
-      const controller = new AbortController();
-      const timeout = setTimeout(
-        () => controller.abort(),
-        90000
-      );
-
-      try {
-        const response = await fetch(API_URL, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            message: q,
-            history: chatHistory.slice(-10)
-          }),
-          signal: controller.signal
-        });
-
-        const responseText = await response.text();
-
-        let data;
-        try {
-          data = JSON.parse(responseText);
-        } catch {
-          throw new Error(
-            'تعذّر قراءة رد الخادم. يرجى المحاولة لاحقاً.'
-          );
-        }
-
-        if (!response.ok) {
-          throw new Error(
-            data.error || 'حدث خطأ في الخادم: ' + response.status
-          );
-        }
-
-        const reply = data.reply || data.text;
-
-        if (!reply || typeof reply !== 'string') {
-          throw new Error('لم يصل رد صالح من نورا.');
-        }
-
-        typingRow.querySelector('.bubble').textContent = reply;
-
-        chatHistory.push(
-          { role: 'user', text: q },
-          { role: 'model', text: reply }
-        );
-
-        saveHistory();
-        updateWelcome();
-
-      } catch (error) {
-        console.error('Noura AI error:', error);
-
-        let message;
-
-        if (error.name === 'AbortError') {
-          message = 'تأخر الرد أكثر من المتوقع. يرجى المحاولة مرة أخرى.';
-        } else if (error instanceof TypeError) {
-          message = 'تعذّر الاتصال بالخادم. تحقق من اتصال الإنترنت وحاول مجدداً.';
-        } else {
-          message = error.message || 'حدث خطأ غير متوقع.';
-        }
-
-        typingRow.querySelector('.bubble').textContent =
-          'عذراً، ' + message;
-
-      } finally {
-        clearTimeout(timeout);
-        setBusy(false);
-        questionInput.focus();
-      }
-    }
-
-    function clearChat() {
-      if (isSending) return;
-
-      const confirmed = confirm(
-        'هل تريد مسح سجل المحادثة المحفوظ على هذا الجهاز؟'
-      );
-
-      if (!confirmed) return;
-
-      chatHistory = [];
-      chat.innerHTML = '';
-
-      try {
-        localStorage.removeItem(HISTORY_KEY);
-      } catch (error) {
-        console.warn(error);
-      }
-
-      updateWelcome();
-      statusText.textContent = 'بدأنا محادثة جديدة';
-    }
-
-    sendButton.addEventListener('click', send);
-    clearButton.addEventListener('click', clearChat);
-
-    questionInput.addEventListener('keydown', event => {
-      if (
-        event.key === 'Enter' &&
-        !event.shiftKey &&
-        !event.isComposing
-      ) {
-        event.preventDefault();
-        send();
-      }
+function getArray(data,key){
+  if(Array.isArray(data[key]))return data[key];
+  if(data.data&&Array.isArray(data.data[key]))return data.data[key];
+  return [];
+}
+async function loadConversations(){
+  if(!currentUser)return;
+  const data=await api('conversation_list');
+  const conversations=getArray(data,'conversations');
+  const list=$('conversationList');
+  list.innerHTML='';
+  if(!conversations.length){
+    list.textContent='لا توجد محادثات محفوظة بعد.';
+    return;
+  }
+  conversations.forEach(item=>{
+    const row=document.createElement('div');
+    row.className='list-item';
+    const title=document.createElement('span');
+    title.textContent=item.title||'محادثة بدون عنوان';
+    const open=document.createElement('button');
+    open.className='small-btn';
+    open.textContent='فتح';
+    open.addEventListener('click',()=>openConversation(item.id));
+    row.append(title,open);
+    list.appendChild(row);
+  });
+}
+async function openConversation(id){
+  try{
+    const data=await api('conversation_get',{conversationId:id});
+    const messages=getArray(data,'messages');
+    clearDisplayedChat();
+    currentConversationId=id;
+    messages.forEach(item=>{
+      const role=item.role==='user'?'user':'assistant';
+      addMessage(role,item.content||item.text||'');
     });
+    updateWelcome();
+    showPanel(null);
+    setStatus('تم فتح المحادثة السابقة');
+  }catch(error){alert(error.message)}
+}
+$('historyButton').addEventListener('click',async()=>{
+  showPanel('historyPanel');
+  $('conversationList').textContent='جارٍ تحميل المحادثات...';
+  try{await loadConversations()}catch(e){$('conversationList').textContent=e.message}
+});
+$('closeHistory').addEventListener('click',()=>showPanel(null));
 
-    questionInput.addEventListener('input', () => {
-      questionInput.style.height = '45px';
-      questionInput.style.height =
-        Math.min(questionInput.scrollHeight, 150) + 'px';
+$('newChatButton').addEventListener('click',()=>{
+  if(isSending)return;
+  currentConversationId=null;
+  clearDisplayedChat();
+  if(!currentUser){
+    try{localStorage.removeItem(HISTORY_KEY)}catch{}
+  }
+  showPanel(null);
+  setStatus('بدأنا محادثة جديدة');
+});
+
+async function loadMemories(){
+  const data=await api('memory_list');
+  const memories=getArray(data,'memories');
+  const list=$('memoryList');
+  list.innerHTML='';
+  if(!memories.length){
+    list.textContent='لا توجد ذكريات محفوظة حتى الآن.';
+    return;
+  }
+  memories.forEach(memory=>{
+    const row=document.createElement('div');
+    row.className='list-item';
+    const content=document.createElement('span');
+    content.textContent=memory.content||'';
+    const del=document.createElement('button');
+    del.className='danger-btn';
+    del.textContent='حذف';
+    del.addEventListener('click',async()=>{
+      if(!confirm('هل تريد حذف هذه الذكرى؟'))return;
+      try{
+        await api('memory_delete',{id:memory.id});
+        await loadMemories();
+      }catch(e){alert(e.message)}
     });
+    row.append(content,del);
+    list.appendChild(row);
+  });
+}
+$('memoryButton').addEventListener('click',async()=>{
+  showPanel('memoryPanel');
+  $('memoryList').textContent='جارٍ تحميل الذكريات...';
+  try{await loadMemories()}catch(e){$('memoryList').textContent=e.message}
+});
+$('closeMemory').addEventListener('click',()=>showPanel(null));
+$('addMemoryButton').addEventListener('click',async()=>{
+  const content=$('memoryText').value.trim();
+  if(!content)return;
+  const button=$('addMemoryButton');
+  button.disabled=true;
+  try{
+    await api('memory_add',{content});
+    $('memoryText').value='';
+    await loadMemories();
+  }catch(e){alert(e.message)}
+  finally{button.disabled=false}
+});
 
-    document.querySelectorAll('.suggestion').forEach(button => {
-      button.addEventListener('click', () => {
-        questionInput.value = button.dataset.question;
-        send();
-      });
+async function send(){
+  if(isSending)return;
+  const q=questionInput.value.trim();
+  if(!q){questionInput.focus();return}
+  questionInput.value='';
+  questionInput.style.height='45px';
+  showPanel(null);
+  addMessage('user',q);
+  setBusy(true);
+  const typing=addMessage('assistant','نورا تكتب الآن...');
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),90000);
+  try{
+    const headers={'Content-Type':'application/json'};
+    if(token)headers.Authorization='Bearer '+token;
+    const payload={action:'chat',message:q};
+    if(currentUser){
+      if(currentConversationId)payload.conversationId=currentConversationId;
+    }else{
+      payload.history=chatHistory.slice(-10);
+    }
+    const response=await fetch(API_URL,{
+      method:'POST',headers,body:JSON.stringify(payload),signal:controller.signal
     });
+    const raw=await response.text();
+    let data;
+    try{data=JSON.parse(raw)}catch{throw new Error('تعذّر قراءة رد الخادم.')}
+    if(!response.ok)throw new Error(data.error||'حدث خطأ في الخادم: '+response.status);
+    const reply=data.reply||data.text;
+    if(typeof reply!=='string'||!reply)throw new Error('لم يصل رد صالح من نورا.');
+    typing.querySelector('.bubble').textContent=reply;
+    if(currentUser){
+      if(data.conversationId)currentConversationId=data.conversationId;
+      await loadConversations();
+    }else{
+      chatHistory.push({role:'user',text:q},{role:'model',text:reply});
+      saveGuestHistory();
+    }
+    updateWelcome();
+  }catch(error){
+    console.error(error);
+    let message=error.name==='AbortError'
+      ?'تأخر الرد أكثر من المتوقع. حاول مرة أخرى.'
+      :error.message||'حدث خطأ غير متوقع.';
+    typing.querySelector('.bubble').textContent='عذراً، '+message;
+  }finally{
+    clearTimeout(timeout);
+    setBusy(false);
+    questionInput.focus();
+  }
+}
+sendButton.addEventListener('click',send);
+$('clearButton').addEventListener('click',()=>{
+  if(isSending)return;
+  if(!confirm('هل تريد بدء محادثة جديدة؟'))return;
+  currentConversationId=null;
+  clearDisplayedChat();
+  if(!currentUser){
+    try{localStorage.removeItem(HISTORY_KEY)}catch{}
+  }
+  setStatus('بدأنا محادثة جديدة');
+});
+questionInput.addEventListener('keydown',event=>{
+  if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){
+    event.preventDefault();send();
+  }
+});
+questionInput.addEventListener('input',()=>{
+  questionInput.style.height='45px';
+  questionInput.style.height=Math.min(questionInput.scrollHeight,150)+'px';
+});
+document.querySelectorAll('.suggestion').forEach(button=>{
+  button.addEventListener('click',()=>{
+    questionInput.value=button.dataset.question;
+    send();
+  });
+});
 
-    loadHistory();
-  </script>
+checkSession();
+</script>
 </body>
 </html>
